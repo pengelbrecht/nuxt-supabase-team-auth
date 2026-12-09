@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.8.2
+
+[compare changes](https://github.com/pengelbrecht/nuxt-supabase-team-auth/compare/v0.8.1...v0.8.2)
+
+### 🩹 Fixes
+
+- Handle hash-format password reset links on the confirm page ([0b8f880](https://github.com/pengelbrecht/nuxt-supabase-team-auth/commit/0b8f880))
+- Show the reset form for hash recovery links from the cookie session ([17fd001](https://github.com/pengelbrecht/nuxt-supabase-team-auth/commit/17fd001))
+- Keep recovery sessions in memory until the new password is saved ([0406974](https://github.com/pengelbrecht/nuxt-supabase-team-auth/commit/0406974))
+- Use Nuxt UI semantic text colours so module text follows dark mode ([b5fec10](https://github.com/pengelbrecht/nuxt-supabase-team-auth/commit/b5fec10))
+
+### ❤️ Contributors
+
+- Peter Engelbrecht ([@pengelbrecht](http://github.com/pengelbrecht))
+
 ## v0.8.1
 
 [compare changes](https://github.com/pengelbrecht/nuxt-supabase-team-auth/compare/v0.8.0...v0.8.1)
