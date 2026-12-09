@@ -104,8 +104,14 @@ interface ResetPasswordForm {
   confirmPassword: string
 }
 
+const props = defineProps<{
+  // Recovery session held in memory by the confirm page. When given, the password is updated
+  // with this token, the recovery session is ended and the user signs in fresh with the new password.
+  sessionTokens?: { access_token: string, refresh_token: string }
+}>()
+
 const emit = defineEmits<{
-  success: []
+  success: [result?: { signedIn: boolean }]
   error: [error: string]
 }>()
 
@@ -141,35 +147,57 @@ const handlePasswordReset = async (event: FormSubmitEvent<any>) => {
     isLoading.value = true
     message.value = ''
 
-    // Get current session
-    const { data: { session: currentSession } } = await supabase.auth.getSession()
+    const supabaseUrl = runtimeConfig.public.supabase?.url
+    const supabaseKey = runtimeConfig.public.supabase?.key
+    if (!supabaseUrl || !supabaseKey) {
+      throw new Error('Supabase configuration not available')
+    }
 
-    if (!currentSession) {
+    let accessToken = props.sessionTokens?.access_token
+    if (!accessToken) {
+      const { data: { session: currentSession } } = await supabase.auth.getSession()
+      accessToken = currentSession?.access_token
+    }
+    if (!accessToken) {
       throw new Error('No valid session found for password update')
     }
 
+    const authHeaders = {
+      'Authorization': `Bearer ${accessToken}`,
+      'Content-Type': 'application/json',
+      'apikey': supabaseKey,
+    }
+
     // Update user's password using direct API approach (same as PasswordSetupForm)
+    let updatedUser: { email?: string } | undefined
     try {
-      const supabaseUrl = runtimeConfig.public.supabase?.url
-      const supabaseKey = runtimeConfig.public.supabase?.key
-      if (!supabaseUrl || !supabaseKey) {
-        throw new Error('Supabase configuration not available')
-      }
-      await $fetch(`${supabaseUrl}/auth/v1/user`, {
+      updatedUser = await $fetch<{ email?: string }>(`${supabaseUrl}/auth/v1/user`, {
         method: 'PUT',
-        headers: {
-          'Authorization': `Bearer ${currentSession.access_token}`,
-          'Content-Type': 'application/json',
-          'apikey': supabaseKey,
-        },
+        headers: authHeaders,
         body: {
           password: event.data.password,
         },
       })
     }
     catch (apiError: unknown) {
-      const err = apiError as Error
+      const err = apiError as Error & { data?: { error_code?: string } }
+      if (err.data?.error_code === 'same_password') {
+        message.value = 'Choose a password you haven\'t used before.'
+        messageType.value = 'error'
+        return
+      }
       throw new Error(`Failed to reset password: ${err.message || 'Unknown error'}`)
+    }
+
+    let signedIn = true
+    if (props.sessionTokens) {
+      // End the recovery session and start a normal one with the new password
+      await $fetch(`${supabaseUrl}/auth/v1/logout?scope=local`, { method: 'POST', headers: authHeaders })
+        .catch(() => {})
+      const { error: signInError } = updatedUser?.email
+        ? await supabase.auth.signInWithPassword({ email: updatedUser.email, password: event.data.password })
+        : { error: new Error('Missing email') }
+      signedIn = !signInError
     }
 
     // Success!
@@ -178,7 +206,7 @@ const handlePasswordReset = async (event: FormSubmitEvent<any>) => {
 
     // Emit success after a short delay
     setTimeout(() => {
-      emit('success')
+      emit('success', { signedIn })
     }, 1000)
   }
   catch (error: any) {

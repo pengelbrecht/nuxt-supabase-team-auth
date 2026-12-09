@@ -43,6 +43,7 @@
         <!-- Password Reset Form -->
         <ResetPasswordForm
           v-else-if="status === 'password-setup' && confirmationType === 'recovery'"
+          :session-tokens="sessionTokens"
           @success="handlePasswordResetSuccess"
           @error="handlePasswordResetError"
         />
@@ -67,7 +68,22 @@
               Welcome to {{ teamName }}!
             </p>
           </div>
+          <p
+            v-if="signInRequired"
+            class="text-gray-600 dark:text-gray-400"
+          >
+            Please sign in with your new password.
+          </p>
           <UButton
+            v-if="signInRequired"
+            size="lg"
+            class="w-full justify-center"
+            @click="goToSignin"
+          >
+            Go to Sign In
+          </UButton>
+          <UButton
+            v-else
             size="lg"
             class="w-full justify-center"
             @click="goToDashboard"
@@ -204,7 +220,7 @@ const route = useRoute()
 const router = useRouter()
 const supabase = useSupabaseClient()
 const session = useSupabaseSession()
-const { loginPage } = useTeamAuthConfig()
+const { loginPage, redirectTo } = useTeamAuthConfig()
 
 // State management
 const status = ref<'processing' | 'password-setup' | 'success' | 'error' | 'expired'>('processing')
@@ -216,6 +232,7 @@ const userEmail = ref('')
 const inviteRole = ref('member')
 const currentSessionRef = ref(null as any)
 const sessionTokens = ref<{ access_token: string, refresh_token: string } | undefined>()
+const signInRequired = ref(false)
 const resendEmail = ref('')
 const resendLoading = ref(false)
 const resendSent = ref(false)
@@ -262,6 +279,16 @@ onMounted(async () => {
         throw new Error('Missing access_token or refresh_token in invitation link')
       }
 
+      // Recovery links: keep the tokens in memory only. No cookie and no client session
+      // until the new password is saved, so leaving this page doesn't leave the user signed in.
+      if (confirmType === 'recovery') {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search)
+        sessionTokens.value = { access_token: accessToken, refresh_token: refreshToken }
+        confirmationType.value = 'recovery'
+        status.value = 'password-setup'
+        return
+      }
+
       try {
         // Step 2: Store tokens for components (no client setSession needed)
         sessionTokens.value = {
@@ -283,22 +310,6 @@ onMounted(async () => {
 
         // Wait a moment for the session to propagate
         await new Promise(resolve => setTimeout(resolve, 100))
-
-        // Recovery links (implicit flow) carry no team metadata: go straight to password reset.
-        // Check the session sync-session just set in the cookies; the session state is only
-        // filled by auth events, which a cookie written by the server does not trigger.
-        if (confirmType === 'recovery') {
-          window.history.replaceState(null, '', window.location.pathname + window.location.search)
-          confirmationType.value = 'recovery'
-          const { data: { session: recoverySession } } = await supabase.auth.getSession()
-          if (!recoverySession) {
-            errorMessage.value = 'Invalid or expired password reset link'
-            status.value = 'error'
-            return
-          }
-          status.value = 'password-setup'
-          return
-        }
 
         // Step 4: Extract user info from JWT token for invitation processing
         let userInfo
@@ -392,8 +403,21 @@ onMounted(async () => {
         throw new Error('Failed to establish session from password reset code')
       }
 
-      // This is a password reset confirmation
-      await handlePasswordReset()
+      // This is a password reset confirmation. @nuxtjs/supabase stored the recovery session when
+      // it exchanged the code: keep the tokens in memory and drop the stored copy before showing
+      // the form, so leaving this page doesn't leave the user signed in.
+      const { data: { session: recoverySession } } = await supabase.auth.getSession()
+      if (!recoverySession) {
+        throw new Error('Failed to establish session from password reset code')
+      }
+      sessionTokens.value = {
+        access_token: recoverySession.access_token,
+        refresh_token: recoverySession.refresh_token,
+      }
+      await removeStoredSession()
+      window.history.replaceState(null, '', window.location.pathname)
+      confirmationType.value = 'recovery'
+      status.value = 'password-setup'
       return
     }
 
@@ -531,9 +555,29 @@ const handlePasswordSetupError = (error: string) => {
   errorMessage.value = error
 }
 
-// Handle successful password reset
-const handlePasswordResetSuccess = () => {
+// Remove this browser's stored session without revoking it on the server.
+// signOut({ scope: 'local' }) also calls /logout, which ends the session the reset form still needs.
+// auth-js has no public method for this; _removeSession() is what signOut uses after /logout.
+const removeStoredSession = async () => {
+  const auth = supabase.auth as unknown as { _removeSession?: () => Promise<void> }
+  if (typeof auth._removeSession !== 'function') {
+    console.error('[Team Auth] Cannot remove the stored recovery session: auth-js has no _removeSession()')
+    return
+  }
+  await auth._removeSession()
+}
+
+// Handle successful password reset. After a recovery link the form signs in fresh with the new
+// password; go to the app, or ask the user to sign in when that sign-in failed.
+const handlePasswordResetSuccess = (result?: { signedIn: boolean }) => {
   status.value = 'success'
+  if (!sessionTokens.value || !result) return
+  if (result.signedIn) {
+    window.location.href = redirectTo.value
+  }
+  else {
+    signInRequired.value = true
+  }
 }
 
 // Handle password reset errors

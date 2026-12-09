@@ -17,12 +17,18 @@ vi.mock('#imports', () => ({
 
 // Supabase client + session state.
 // `mockSession` is @nuxtjs/supabase's session state, which only auth events fill.
-// `cookieSession` is what supabase.auth.getSession() reads from the auth cookies.
+// `storedSession` is what supabase.auth.getSession() reads from the auth cookies.
 const mockSession = ref<any>(null)
-let cookieSession: any = null
+let storedSession: any = null
 const mockSupabaseClient = {
   auth: {
-    getSession: vi.fn(async () => ({ data: { session: cookieSession }, error: null })),
+    getSession: vi.fn(async () => ({ data: { session: storedSession }, error: null })),
+    signOut: vi.fn(),
+    // auth-js internal: clears this browser's stored session without calling /logout
+    _removeSession: vi.fn(async () => {
+      storedSession = null
+      mockSession.value = null
+    }),
   },
 }
 
@@ -32,7 +38,7 @@ vi.mock('../../src/runtime/composables/useSupabaseComposables', () => ({
 }))
 
 vi.mock('../../src/runtime/composables/useTeamAuthConfig', () => ({
-  useTeamAuthConfig: () => ({ loginPage: { value: '/signin' } }),
+  useTeamAuthConfig: () => ({ loginPage: { value: '/signin' }, redirectTo: { value: '/dashboard' } }),
 }))
 
 vi.mock('ofetch', () => ({
@@ -50,7 +56,12 @@ const mountPage = () => mount(AuthConfirm, {
       UFormField: passthrough('UFormField'),
       UInput: true,
       PasswordSetupForm: { name: 'PasswordSetupForm', template: '<div data-testid="password-setup-form" />' },
-      ResetPasswordForm: { name: 'ResetPasswordForm', template: '<div data-testid="reset-password-form" />' },
+      ResetPasswordForm: {
+        name: 'ResetPasswordForm',
+        props: ['sessionTokens'],
+        emits: ['success', 'error'],
+        template: '<div data-testid="reset-password-form" />',
+      },
     },
   },
 })
@@ -70,7 +81,7 @@ describe('auth/confirm page', () => {
     vi.clearAllMocks()
     mockRoute.query = {}
     mockSession.value = null
-    cookieSession = null
+    storedSession = null
     vi.mocked($fetch).mockResolvedValue({ success: true } as any)
     vi.spyOn(console, 'error').mockImplementation(() => {})
   })
@@ -79,7 +90,7 @@ describe('auth/confirm page', () => {
     window.history.replaceState(null, '', '/')
   })
 
-  it('shows the password reset form for a hash-format recovery link without team metadata', async () => {
+  it('shows the reset form for a hash-format recovery link and keeps the tokens in memory only', async () => {
     const accessToken = fakeJwt({
       sub: 'user-1',
       email: 'chef@example.com',
@@ -87,39 +98,37 @@ describe('auth/confirm page', () => {
       user_metadata: { email_verified: true },
     })
     setHash({ access_token: accessToken, refresh_token: 'refresh-1', type: 'recovery' })
-    // sync-session sets the auth cookies: getSession() sees the session, but no auth
-    // event fires, so the session state stays empty (as in the browser)
-    vi.mocked($fetch).mockImplementation(async (url: string) => {
-      if (url === '/api/auth/sync-session') {
-        cookieSession = { access_token: accessToken, user: { id: 'user-1' } }
-      }
-      return { success: true }
-    })
 
     const wrapper = mountPage()
     await vi.waitFor(() => {
       expect(wrapper.find('[data-testid="reset-password-form"]').exists(), `page shows: ${wrapper.text()}`).toBe(true)
     })
 
-    expect($fetch).toHaveBeenCalledWith('/api/auth/sync-session', expect.objectContaining({
-      method: 'POST',
-      body: { accessToken, refreshToken: 'refresh-1' },
-    }))
     expect(wrapper.text()).toContain('Reset Your Password')
     expect(wrapper.text()).not.toContain('missing team information')
+    // no cookie is written: sync-session is not called for recovery links
+    expect($fetch).not.toHaveBeenCalledWith('/api/auth/sync-session', expect.anything())
+    expect(wrapper.findComponent({ name: 'ResetPasswordForm' }).props('sessionTokens')).toEqual({
+      access_token: accessToken,
+      refresh_token: 'refresh-1',
+    })
     expect(window.location.hash).toBe('')
   })
 
-  it('shows an expired-link error for a hash-format recovery link when no session can be established', async () => {
+  it('tells the user to sign in when the fresh sign-in after the reset failed', async () => {
     const accessToken = fakeJwt({ sub: 'user-5', email: 'chef@example.com', user_metadata: {} })
     setHash({ access_token: accessToken, refresh_token: 'refresh-5', type: 'recovery' })
 
     const wrapper = mountPage()
     await vi.waitFor(() => {
-      expect(wrapper.text()).toContain('Invalid or expired password reset link')
+      expect(wrapper.find('[data-testid="reset-password-form"]').exists()).toBe(true)
     })
-    expect(wrapper.text()).not.toContain('missing team information')
-    expect(wrapper.find('[data-testid="reset-password-form"]').exists()).toBe(false)
+    wrapper.findComponent({ name: 'ResetPasswordForm' }).vm.$emit('success', { signedIn: false })
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Please sign in with your new password.')
+    expect(wrapper.text()).toContain('Go to Sign In')
+    expect(wrapper.text()).not.toContain('Go to Dashboard')
   })
 
   it('still rejects a hash-format invite link without team metadata', async () => {
@@ -152,17 +161,34 @@ describe('auth/confirm page', () => {
       expect(wrapper.find('[data-testid="password-setup-form"]').exists()).toBe(true)
     })
     expect(wrapper.text()).toContain('Set Up Your Account')
+    expect($fetch).toHaveBeenCalledWith('/api/auth/sync-session', expect.objectContaining({
+      method: 'POST',
+      body: { accessToken, refreshToken: 'refresh-3' },
+    }))
   })
 
-  it('shows the password reset form for a PKCE recovery link (?code=)', async () => {
+  it('shows the reset form for a PKCE recovery link and drops the stored session before showing it', async () => {
+    window.history.replaceState(null, '', '/auth/confirm?code=pkce-code')
     mockRoute.query = { code: 'pkce-code' }
-    mockSession.value = { access_token: 'token', user: { id: 'user-4' } }
+    // @nuxtjs/supabase exchanged the code and stored the session before the page runs
+    storedSession = { access_token: 'pkce-access', refresh_token: 'pkce-refresh', user: { id: 'user-4' } }
+    mockSession.value = storedSession
 
     const wrapper = mountPage()
     await flushPromises()
     await vi.waitFor(() => {
-      expect(wrapper.find('[data-testid="reset-password-form"]').exists()).toBe(true)
+      expect(wrapper.find('[data-testid="reset-password-form"]').exists(), `page shows: ${wrapper.text()}`).toBe(true)
     })
+
+    expect(wrapper.findComponent({ name: 'ResetPasswordForm' }).props('sessionTokens')).toEqual({
+      access_token: 'pkce-access',
+      refresh_token: 'pkce-refresh',
+    })
+    // local copy removed without revoking the session on the server
+    expect(mockSupabaseClient.auth._removeSession).toHaveBeenCalled()
+    expect(mockSupabaseClient.auth.signOut).not.toHaveBeenCalled()
+    expect(storedSession).toBeNull()
+    expect(window.location.search).toBe('')
     expect($fetch).not.toHaveBeenCalledWith('/api/auth/sync-session', expect.anything())
   })
 })
