@@ -11,7 +11,7 @@
           <template #header>
             <!-- Save Button at Top -->
             <div class="flex justify-between items-center">
-              <h2 class="text-xl font-semibold text-gray-900 dark:text-gray-100">
+              <h2 class="text-xl font-semibold text-highlighted">
                 Company Settings
               </h2>
               <div class="flex items-center gap-3">
@@ -47,10 +47,10 @@
                 class="mb-6"
               >
                 <template #header>
-                  <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">
+                  <h3 class="text-lg font-semibold text-highlighted">
                     Basic Information
                   </h3>
-                  <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                  <p class="text-sm text-toned mt-1">
                     Team and company details for your organization.
                   </p>
                 </template>
@@ -89,10 +89,10 @@
                 class="mb-6"
               >
                 <template #header>
-                  <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">
+                  <h3 class="text-lg font-semibold text-highlighted">
                     Company Address
                   </h3>
-                  <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                  <p class="text-sm text-toned mt-1">
                     Address information for invoicing and legal purposes.
                   </p>
                 </template>
@@ -202,10 +202,10 @@
           <template #header>
             <div class="flex items-center justify-between">
               <div>
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">
+                <h3 class="text-lg font-semibold text-highlighted">
                   Team Members
                 </h3>
-                <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                <p class="text-sm text-toned mt-1">
                   Manage your team members and their roles
                 </p>
               </div>
@@ -294,10 +294,10 @@
               name="i-lucide-users"
               class="mx-auto h-12 w-12 text-gray-400 mb-4"
             />
-            <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">
+            <h3 class="text-lg font-medium text-highlighted mb-2">
               No team members
             </h3>
-            <p class="text-gray-600 dark:text-gray-400 mb-4">
+            <p class="text-toned mb-4">
               Get started by inviting your first team member.
             </p>
             <UButton

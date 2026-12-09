@@ -8,12 +8,12 @@
     <template #header>
       <div class="flex justify-between items-center w-full">
         <div class="flex-1">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100">
+          <h2 class="text-lg font-semibold text-highlighted">
             {{ title }}
           </h2>
           <p
             v-if="subtitle"
-            class="text-sm text-gray-600 dark:text-gray-400 mt-1"
+            class="text-sm text-toned mt-1"
           >
             {{ subtitle }}
           </p>

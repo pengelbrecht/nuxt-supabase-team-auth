@@ -8,13 +8,13 @@
         <div class="text-center">
           <h2
             v-if="title"
-            class="text-2xl font-semibold text-gray-900 dark:text-gray-100"
+            class="text-2xl font-semibold text-highlighted"
           >
             {{ title }}
           </h2>
           <p
             v-if="subtitle"
-            class="text-sm text-gray-600 dark:text-gray-400 mt-2"
+            class="text-sm text-toned mt-2"
           >
             {{ subtitle }}
           </p>
@@ -52,7 +52,7 @@
           class="space-y-3"
         >
           <div class="text-center">
-            <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">
+            <p class="text-sm text-toned mb-3">
               Choose how you'd like to create your team
             </p>
           </div>
@@ -106,7 +106,7 @@
           class="flex items-center my-6"
         >
           <div class="flex-1 border-t border-gray-300 dark:border-gray-600" />
-          <div class="font-medium text-gray-500 dark:text-gray-400 flex mx-3 whitespace-nowrap">
+          <div class="font-medium text-muted flex mx-3 whitespace-nowrap">
             <span class="text-sm">Or create with email</span>
           </div>
           <div class="flex-1 border-t border-gray-300 dark:border-gray-600" />
@@ -201,7 +201,7 @@
             :disabled="isLoading"
           >
             <template #label>
-              <span class="text-sm text-gray-600 dark:text-gray-400">
+              <span class="text-sm text-toned">
                 I agree to the
                 <slot name="terms-link">
                   <UButton
@@ -234,7 +234,7 @@
             :disabled="isLoading"
           >
             <template #label>
-              <span class="text-sm text-gray-600 dark:text-gray-400">
+              <span class="text-sm text-toned">
                 I'd like to receive product updates and marketing emails
               </span>
             </template>
@@ -267,7 +267,7 @@
 
     <template #footer>
       <slot name="footer">
-        <div class="text-center text-sm text-gray-600 dark:text-gray-400">
+        <div class="text-center text-sm text-toned">
           Already have an account?
           <UButton
             type="button"

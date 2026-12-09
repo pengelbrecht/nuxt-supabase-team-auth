@@ -44,7 +44,7 @@
       <template #header>
         <!-- Save Button at Top -->
         <div class="flex justify-between items-center">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-gray-100">
+          <h2 class="text-xl font-semibold text-highlighted">
             Profile Settings
           </h2>
           <div class="flex items-center gap-3">

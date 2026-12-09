@@ -12,10 +12,10 @@
         class="mb-6"
       >
         <template #header>
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">
+          <h3 class="text-lg font-semibold text-highlighted">
             {{ isEditingSelf ? 'Profile' : 'User Information' }}
           </h3>
-          <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+          <p class="text-sm text-toned mt-1">
             {{ isEditingSelf ? 'These informations will be displayed publicly.' : `Editing profile for ${targetUserName}` }}
           </p>
         </template>
@@ -64,10 +64,10 @@
       class="mb-6"
     >
       <template #header>
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">
+        <h3 class="text-lg font-semibold text-highlighted">
           Password
         </h3>
-        <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+        <p class="text-sm text-toned mt-1">
           Update your password to keep your account secure.
         </p>
       </template>

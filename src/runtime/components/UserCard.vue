@@ -17,13 +17,13 @@
     <div class="flex flex-col justify-center flex-1">
       <p
         v-if="displayName"
-        class="text-sm font-semibold text-gray-900 dark:text-gray-100"
+        class="text-sm font-semibold text-highlighted"
       >
         {{ displayName }}
       </p>
       <p
-        class="text-xs text-gray-600 dark:text-gray-400"
-        :class="{ 'font-semibold text-gray-900 dark:text-gray-100': !displayName }"
+        class="text-xs text-toned"
+        :class="{ 'font-semibold text-highlighted': !displayName }"
       >
         {{ email }}
       </p>

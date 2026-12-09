@@ -7,10 +7,10 @@
     >
       <template #header>
         <div class="text-center">
-          <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">
+          <h1 class="text-2xl font-bold text-highlighted">
             Processing Invitation
           </h1>
-          <p class="text-sm text-gray-600 dark:text-gray-400 mt-2">
+          <p class="text-sm text-toned mt-2">
             Setting up your account
           </p>
         </div>
@@ -21,7 +21,7 @@
           name="i-lucide-loader-2"
           class="animate-spin w-8 h-8 mx-auto text-primary-500"
         />
-        <p class="text-gray-600 dark:text-gray-400">
+        <p class="text-toned">
           Loading invitation details...
         </p>
       </div>
@@ -34,18 +34,18 @@
     >
       <template #header>
         <div class="text-center">
-          <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">
+          <h1 class="text-2xl font-bold text-highlighted">
             Complete Your Invitation
           </h1>
           <p
             v-if="teamName"
-            class="text-sm text-gray-600 dark:text-gray-400 mt-2"
+            class="text-sm text-toned mt-2"
           >
             You've been invited to join <strong>{{ teamName }}</strong>
           </p>
           <p
             v-else
-            class="text-sm text-gray-600 dark:text-gray-400 mt-2"
+            class="text-sm text-toned mt-2"
           >
             Set up your account to join the team
           </p>

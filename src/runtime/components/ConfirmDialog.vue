@@ -10,7 +10,7 @@
     @close="handleCancel"
   >
     <div class="space-y-6">
-      <div class="text-sm text-gray-600 dark:text-gray-400">
+      <div class="text-sm text-toned">
         {{ message }}
       </div>
 

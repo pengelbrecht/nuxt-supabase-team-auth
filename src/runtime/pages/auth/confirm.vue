@@ -3,12 +3,12 @@
     <UCard class="w-full max-w-md">
       <template #header>
         <div class="text-center">
-          <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">
+          <h1 class="text-2xl font-bold text-highlighted">
             {{ getTitle() }}
           </h1>
           <p
             v-if="getSubtitle()"
-            class="text-sm text-gray-600 dark:text-gray-400 mt-2"
+            class="text-sm text-toned mt-2"
           >
             {{ getSubtitle() }}
           </p>
@@ -25,7 +25,7 @@
             name="i-lucide-loader-2"
             class="animate-spin w-8 h-8 mx-auto text-primary-500"
           />
-          <p class="text-gray-600 dark:text-gray-400">
+          <p class="text-toned">
             Processing confirmation...
           </p>
         </div>
@@ -43,6 +43,7 @@
         <!-- Password Reset Form -->
         <ResetPasswordForm
           v-else-if="status === 'password-setup' && confirmationType === 'recovery'"
+          :session-tokens="sessionTokens"
           @success="handlePasswordResetSuccess"
           @error="handlePasswordResetError"
         />
@@ -57,17 +58,32 @@
             class="w-8 h-8 mx-auto text-green-500"
           />
           <div>
-            <p class="text-lg font-medium text-gray-900 dark:text-gray-100">
+            <p class="text-lg font-medium text-highlighted">
               {{ getSuccessMessage() }}
             </p>
             <p
               v-if="teamName && confirmationType === 'invite'"
-              class="text-gray-600 dark:text-gray-400 mt-2"
+              class="text-toned mt-2"
             >
               Welcome to {{ teamName }}!
             </p>
           </div>
+          <p
+            v-if="signInRequired"
+            class="text-toned"
+          >
+            Please sign in with your new password.
+          </p>
           <UButton
+            v-if="signInRequired"
+            size="lg"
+            class="w-full justify-center"
+            @click="goToSignin"
+          >
+            Go to Sign In
+          </UButton>
+          <UButton
+            v-else
             size="lg"
             class="w-full justify-center"
             @click="goToDashboard"
@@ -90,7 +106,7 @@
 
           <template v-if="confirmationType === 'invite' && teamId">
             <template v-if="!resendSent">
-              <p class="text-gray-600 dark:text-gray-400 text-center">
+              <p class="text-toned text-center">
                 This invitation link has expired or has already been used. Enter your email address and we'll send you a new link.
               </p>
               <UFormField
@@ -119,17 +135,17 @@
             </template>
             <p
               v-else
-              class="text-gray-600 dark:text-gray-400 text-center"
+              class="text-toned text-center"
             >
               If there's a pending invitation for {{ resendEmail }}, a new link is on its way. Check your inbox — the new link is valid for a limited time, so open it soon.
             </p>
-            <p class="text-sm text-gray-500 dark:text-gray-400 text-center">
+            <p class="text-sm text-muted text-center">
               Already set up your account? Sign in instead.
             </p>
           </template>
 
           <template v-else-if="confirmationType === 'recovery'">
-            <p class="text-gray-600 dark:text-gray-400 text-center">
+            <p class="text-toned text-center">
               This password reset link has expired or has already been used. Request a new one below.
             </p>
             <UButton
@@ -143,7 +159,7 @@
 
           <p
             v-else
-            class="text-gray-600 dark:text-gray-400 text-center"
+            class="text-toned text-center"
           >
             This link has expired or has already been used.
           </p>
@@ -168,10 +184,10 @@
             class="w-8 h-8 mx-auto text-red-500"
           />
           <div>
-            <p class="text-lg font-medium text-gray-900 dark:text-gray-100">
+            <p class="text-lg font-medium text-highlighted">
               {{ getErrorTitle() }}
             </p>
-            <p class="text-gray-600 dark:text-gray-400 mt-2">
+            <p class="text-toned mt-2">
               {{ errorMessage }}
             </p>
           </div>
@@ -204,7 +220,7 @@ const route = useRoute()
 const router = useRouter()
 const supabase = useSupabaseClient()
 const session = useSupabaseSession()
-const { loginPage } = useTeamAuthConfig()
+const { loginPage, redirectTo } = useTeamAuthConfig()
 
 // State management
 const status = ref<'processing' | 'password-setup' | 'success' | 'error' | 'expired'>('processing')
@@ -216,6 +232,7 @@ const userEmail = ref('')
 const inviteRole = ref('member')
 const currentSessionRef = ref(null as any)
 const sessionTokens = ref<{ access_token: string, refresh_token: string } | undefined>()
+const signInRequired = ref(false)
 const resendEmail = ref('')
 const resendLoading = ref(false)
 const resendSent = ref(false)
@@ -260,6 +277,16 @@ onMounted(async () => {
 
       if (!accessToken || !refreshToken) {
         throw new Error('Missing access_token or refresh_token in invitation link')
+      }
+
+      // Recovery links: keep the tokens in memory only. No cookie and no client session
+      // until the new password is saved, so leaving this page doesn't leave the user signed in.
+      if (confirmType === 'recovery') {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search)
+        sessionTokens.value = { access_token: accessToken, refresh_token: refreshToken }
+        confirmationType.value = 'recovery'
+        status.value = 'password-setup'
+        return
       }
 
       try {
@@ -343,9 +370,6 @@ onMounted(async () => {
             await handlePasswordSetupSuccess()
           }
         }
-        else if (confirmType === 'recovery') {
-          await handlePasswordReset()
-        }
         else {
           throw new Error('Unknown confirmation type: ' + confirmType)
         }
@@ -379,8 +403,21 @@ onMounted(async () => {
         throw new Error('Failed to establish session from password reset code')
       }
 
-      // This is a password reset confirmation
-      await handlePasswordReset()
+      // This is a password reset confirmation. @nuxtjs/supabase stored the recovery session when
+      // it exchanged the code: keep the tokens in memory and drop the stored copy before showing
+      // the form, so leaving this page doesn't leave the user signed in.
+      const { data: { session: recoverySession } } = await supabase.auth.getSession()
+      if (!recoverySession) {
+        throw new Error('Failed to establish session from password reset code')
+      }
+      sessionTokens.value = {
+        access_token: recoverySession.access_token,
+        refresh_token: recoverySession.refresh_token,
+      }
+      await removeStoredSession()
+      window.history.replaceState(null, '', window.location.pathname)
+      confirmationType.value = 'recovery'
+      status.value = 'password-setup'
       return
     }
 
@@ -518,9 +555,29 @@ const handlePasswordSetupError = (error: string) => {
   errorMessage.value = error
 }
 
-// Handle successful password reset
-const handlePasswordResetSuccess = () => {
+// Remove this browser's stored session without revoking it on the server.
+// signOut({ scope: 'local' }) also calls /logout, which ends the session the reset form still needs.
+// auth-js has no public method for this; _removeSession() is what signOut uses after /logout.
+const removeStoredSession = async () => {
+  const auth = supabase.auth as unknown as { _removeSession?: () => Promise<void> }
+  if (typeof auth._removeSession !== 'function') {
+    console.error('[Team Auth] Cannot remove the stored recovery session: auth-js has no _removeSession()')
+    return
+  }
+  await auth._removeSession()
+}
+
+// Handle successful password reset. After a recovery link the form signs in fresh with the new
+// password; go to the app, or ask the user to sign in when that sign-in failed.
+const handlePasswordResetSuccess = (result?: { signedIn: boolean }) => {
   status.value = 'success'
+  if (!sessionTokens.value || !result) return
+  if (result.signedIn) {
+    window.location.href = redirectTo.value
+  }
+  else {
+    signInRequired.value = true
+  }
 }
 
 // Handle password reset errors

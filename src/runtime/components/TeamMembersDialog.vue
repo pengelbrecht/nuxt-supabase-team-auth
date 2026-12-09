@@ -27,10 +27,10 @@
       <template #header>
         <div class="flex items-center justify-between">
           <div>
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">
+            <h3 class="text-lg font-semibold text-highlighted">
               Pending Invitations
             </h3>
-            <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+            <p class="text-sm text-toned mt-1">
               {{ pendingInvitations?.length || 0 }} invitation{{ pendingInvitations?.length === 1 ? '' : 's' }} waiting for response
             </p>
           </div>
@@ -170,10 +170,10 @@
           name="i-lucide-users"
           class="mx-auto h-12 w-12 text-gray-400 mb-4"
         />
-        <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">
+        <h3 class="text-lg font-medium text-highlighted mb-2">
           No team members
         </h3>
-        <p class="text-gray-600 dark:text-gray-400 mb-4">
+        <p class="text-toned mb-4">
           Get started by inviting your first team member.
         </p>
         <UButton

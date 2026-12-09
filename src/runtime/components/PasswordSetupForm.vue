@@ -14,15 +14,15 @@
       v-if="email"
       class="text-center space-y-2 py-6 mb-2 border-b border-gray-200 dark:border-gray-700"
     >
-      <p class="text-sm text-gray-600 dark:text-gray-400">
+      <p class="text-sm text-toned">
         Setting up account for:
       </p>
-      <p class="font-medium text-gray-900 dark:text-gray-100">
+      <p class="font-medium text-highlighted">
         {{ email }}
       </p>
       <p
         v-if="teamName"
-        class="text-sm text-gray-600 dark:text-gray-400 mb-4"
+        class="text-sm text-toned mb-4"
       >
         Joining team: <span class="font-medium">{{ teamName }}</span>
       </p>
@@ -135,7 +135,7 @@
       <!-- Divider -->
       <div class="flex items-center">
         <div class="flex-1 border-t border-gray-300 dark:border-gray-600" />
-        <div class="font-medium text-gray-500 dark:text-gray-400 flex mx-3 whitespace-nowrap">
+        <div class="font-medium text-muted flex mx-3 whitespace-nowrap">
           <span class="text-sm">Or continue with</span>
         </div>
         <div class="flex-1 border-t border-gray-300 dark:border-gray-600" />
