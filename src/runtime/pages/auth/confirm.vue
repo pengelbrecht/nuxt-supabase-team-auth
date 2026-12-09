@@ -3,12 +3,12 @@
     <UCard class="w-full max-w-md">
       <template #header>
         <div class="text-center">
-          <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">
+          <h1 class="text-2xl font-bold text-highlighted">
             {{ getTitle() }}
           </h1>
           <p
             v-if="getSubtitle()"
-            class="text-sm text-gray-600 dark:text-gray-400 mt-2"
+            class="text-sm text-toned mt-2"
           >
             {{ getSubtitle() }}
           </p>
@@ -25,7 +25,7 @@
             name="i-lucide-loader-2"
             class="animate-spin w-8 h-8 mx-auto text-primary-500"
           />
-          <p class="text-gray-600 dark:text-gray-400">
+          <p class="text-toned">
             Processing confirmation...
           </p>
         </div>
@@ -58,19 +58,19 @@
             class="w-8 h-8 mx-auto text-green-500"
           />
           <div>
-            <p class="text-lg font-medium text-gray-900 dark:text-gray-100">
+            <p class="text-lg font-medium text-highlighted">
               {{ getSuccessMessage() }}
             </p>
             <p
               v-if="teamName && confirmationType === 'invite'"
-              class="text-gray-600 dark:text-gray-400 mt-2"
+              class="text-toned mt-2"
             >
               Welcome to {{ teamName }}!
             </p>
           </div>
           <p
             v-if="signInRequired"
-            class="text-gray-600 dark:text-gray-400"
+            class="text-toned"
           >
             Please sign in with your new password.
           </p>
@@ -106,7 +106,7 @@
 
           <template v-if="confirmationType === 'invite' && teamId">
             <template v-if="!resendSent">
-              <p class="text-gray-600 dark:text-gray-400 text-center">
+              <p class="text-toned text-center">
                 This invitation link has expired or has already been used. Enter your email address and we'll send you a new link.
               </p>
               <UFormField
@@ -135,17 +135,17 @@
             </template>
             <p
               v-else
-              class="text-gray-600 dark:text-gray-400 text-center"
+              class="text-toned text-center"
             >
               If there's a pending invitation for {{ resendEmail }}, a new link is on its way. Check your inbox — the new link is valid for a limited time, so open it soon.
             </p>
-            <p class="text-sm text-gray-500 dark:text-gray-400 text-center">
+            <p class="text-sm text-muted text-center">
               Already set up your account? Sign in instead.
             </p>
           </template>
 
           <template v-else-if="confirmationType === 'recovery'">
-            <p class="text-gray-600 dark:text-gray-400 text-center">
+            <p class="text-toned text-center">
               This password reset link has expired or has already been used. Request a new one below.
             </p>
             <UButton
@@ -159,7 +159,7 @@
 
           <p
             v-else
-            class="text-gray-600 dark:text-gray-400 text-center"
+            class="text-toned text-center"
           >
             This link has expired or has already been used.
           </p>
@@ -184,10 +184,10 @@
             class="w-8 h-8 mx-auto text-red-500"
           />
           <div>
-            <p class="text-lg font-medium text-gray-900 dark:text-gray-100">
+            <p class="text-lg font-medium text-highlighted">
               {{ getErrorTitle() }}
             </p>
-            <p class="text-gray-600 dark:text-gray-400 mt-2">
+            <p class="text-toned mt-2">
               {{ errorMessage }}
             </p>
           </div>

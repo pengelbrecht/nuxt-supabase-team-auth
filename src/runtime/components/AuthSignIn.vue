@@ -8,13 +8,13 @@
         <div class="text-center">
           <h2
             v-if="title"
-            class="text-2xl font-semibold text-gray-900 dark:text-gray-100"
+            class="text-2xl font-semibold text-highlighted"
           >
             {{ title }}
           </h2>
           <p
             v-if="subtitle"
-            class="text-sm text-gray-600 dark:text-gray-400 mt-2"
+            class="text-sm text-toned mt-2"
           >
             {{ subtitle }}
           </p>
@@ -56,7 +56,7 @@
       class="flex items-center my-8"
     >
       <div class="flex-1 border-t border-gray-300 dark:border-gray-600" />
-      <div class="font-medium text-gray-500 dark:text-gray-400 flex mx-3 whitespace-nowrap">
+      <div class="font-medium text-muted flex mx-3 whitespace-nowrap">
         <span class="text-sm">Or continue with email</span>
       </div>
       <div class="flex-1 border-t border-gray-300 dark:border-gray-600" />
@@ -167,7 +167,7 @@
 
     <template #footer>
       <slot name="footer">
-        <div class="text-center text-sm text-gray-600 dark:text-gray-400">
+        <div class="text-center text-sm text-toned">
           Don't have an account?
           <UButton
             type="button"

@@ -105,6 +105,8 @@ describe('auth/confirm page', () => {
     })
 
     expect(wrapper.text()).toContain('Reset Your Password')
+    // heading uses Nuxt UI's semantic colour so it follows dark mode in consumer apps
+    expect(wrapper.find('h1').classes()).toContain('text-highlighted')
     expect(wrapper.text()).not.toContain('missing team information')
     // no cookie is written: sync-session is not called for recovery links
     expect($fetch).not.toHaveBeenCalledWith('/api/auth/sync-session', expect.anything())

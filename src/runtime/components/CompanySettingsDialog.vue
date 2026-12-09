@@ -20,10 +20,10 @@
         class="mb-6"
       >
         <template #header>
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">
+          <h3 class="text-lg font-semibold text-highlighted">
             Basic Information
           </h3>
-          <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+          <p class="text-sm text-toned mt-1">
             Team and company details for your organization.
           </p>
         </template>
@@ -62,10 +62,10 @@
         class="mb-6"
       >
         <template #header>
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">
+          <h3 class="text-lg font-semibold text-highlighted">
             Company Address
           </h3>
-          <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+          <p class="text-sm text-toned mt-1">
             Address information for invoicing and legal purposes.
           </p>
         </template>

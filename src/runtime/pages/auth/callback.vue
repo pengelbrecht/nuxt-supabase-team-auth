@@ -3,7 +3,7 @@
     <UCard class="w-full max-w-md">
       <template #header>
         <div class="text-center">
-          <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">
+          <h1 class="text-2xl font-bold text-highlighted">
             {{ getStatusTitle() }}
           </h1>
         </div>
@@ -19,7 +19,7 @@
             name="i-lucide-loader-2"
             class="animate-spin w-8 h-8 mx-auto text-primary-500"
           />
-          <p class="text-gray-600 dark:text-gray-400">
+          <p class="text-toned">
             {{ getProcessingMessage() }}
           </p>
         </div>
@@ -34,12 +34,12 @@
             class="w-8 h-8 mx-auto text-green-500"
           />
           <div>
-            <p class="text-lg font-medium text-gray-900 dark:text-gray-100">
+            <p class="text-lg font-medium text-highlighted">
               {{ getSuccessMessage() }}
             </p>
             <p
               v-if="teamName"
-              class="text-gray-600 dark:text-gray-400 mt-2"
+              class="text-toned mt-2"
             >
               Welcome to {{ teamName }}!
             </p>
@@ -63,10 +63,10 @@
             class="w-8 h-8 mx-auto text-red-500"
           />
           <div>
-            <p class="text-lg font-medium text-gray-900 dark:text-gray-100">
+            <p class="text-lg font-medium text-highlighted">
               Authentication Failed
             </p>
-            <p class="text-gray-600 dark:text-gray-400 mt-2">
+            <p class="text-toned mt-2">
               {{ errorMessage }}
             </p>
           </div>

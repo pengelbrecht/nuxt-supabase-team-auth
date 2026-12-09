@@ -3,7 +3,7 @@
     <UCard class="w-full">
       <template #header>
         <div class="flex justify-between items-center">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-gray-100">
+          <h2 class="text-xl font-semibold text-highlighted">
             Start User Impersonation
           </h2>
         </div>
@@ -52,14 +52,14 @@
           <template #header>
             <div class="flex items-center justify-between">
               <div>
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">
+                <h3 class="text-lg font-semibold text-highlighted">
                   {{ searchQuery ? (searchQuery.length < 3 ? 'Filtered Users' : 'Search Results') : 'All Users' }}
                 </h3>
-                <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                <p class="text-sm text-toned mt-1">
                   Select a user to impersonate for support and debugging
                 </p>
               </div>
-              <span class="text-sm text-gray-600 dark:text-gray-400">
+              <span class="text-sm text-toned">
                 {{ displayedUsers.length }} user{{ displayedUsers.length !== 1 ? 's' : '' }}
                 {{ searchQuery ? (searchQuery.length < 3 ? 'shown' : 'found') : 'total' }}
               </span>
@@ -130,10 +130,10 @@
               name="i-lucide-users"
               class="mx-auto h-12 w-12 text-gray-400 mb-4"
             />
-            <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">
+            <h3 class="text-lg font-medium text-highlighted mb-2">
               {{ searchQuery ? 'No users found' : 'No users available' }}
             </h3>
-            <p class="text-gray-600 dark:text-gray-400">
+            <p class="text-toned">
               {{ searchQuery ? 'Try adjusting your search terms.' : 'No users are available for impersonation.' }}
             </p>
           </div>
@@ -147,7 +147,7 @@
               name="i-lucide-loader-2"
               class="mx-auto h-8 w-8 text-gray-400 mb-4 animate-spin"
             />
-            <p class="text-gray-600 dark:text-gray-400">
+            <p class="text-toned">
               Loading users...
             </p>
           </div>

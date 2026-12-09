@@ -2,10 +2,10 @@
   <UCard class="w-full max-w-md">
     <template #header>
       <div class="text-center">
-        <h2 class="text-2xl font-semibold text-gray-900 dark:text-gray-100">
+        <h2 class="text-2xl font-semibold text-highlighted">
           Reset Your Password
         </h2>
-        <p class="text-sm text-gray-600 dark:text-gray-400 mt-2">
+        <p class="text-sm text-toned mt-2">
           Enter your email address and we'll send you a reset link
         </p>
       </div>
@@ -69,20 +69,20 @@
         class="w-12 h-12 mx-auto text-green-500"
       />
       <div>
-        <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">
+        <h3 class="text-lg font-medium text-highlighted">
           Check Your Email
         </h3>
-        <p class="text-gray-600 dark:text-gray-400 mt-2">
+        <p class="text-toned mt-2">
           We've sent a password reset link to <strong>{{ form.email }}</strong>
         </p>
-        <p class="text-sm text-gray-500 dark:text-gray-500 mt-2">
+        <p class="text-sm text-muted mt-2">
           Didn't receive the email? Check your spam folder or try again.
         </p>
       </div>
     </div>
 
     <template #footer>
-      <div class="text-center text-sm text-gray-600 dark:text-gray-400 mt-6">
+      <div class="text-center text-sm text-toned mt-6">
         Remember your password?
         <UButton
           type="button"
