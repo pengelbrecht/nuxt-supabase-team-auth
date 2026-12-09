@@ -284,10 +284,19 @@ onMounted(async () => {
         // Wait a moment for the session to propagate
         await new Promise(resolve => setTimeout(resolve, 100))
 
-        // Recovery links (implicit flow) carry no team metadata: go straight to password reset
+        // Recovery links (implicit flow) carry no team metadata: go straight to password reset.
+        // Check the session sync-session just set in the cookies; the session state is only
+        // filled by auth events, which a cookie written by the server does not trigger.
         if (confirmType === 'recovery') {
           window.history.replaceState(null, '', window.location.pathname + window.location.search)
-          await handlePasswordReset()
+          confirmationType.value = 'recovery'
+          const { data: { session: recoverySession } } = await supabase.auth.getSession()
+          if (!recoverySession) {
+            errorMessage.value = 'Invalid or expired password reset link'
+            status.value = 'error'
+            return
+          }
+          status.value = 'password-setup'
           return
         }
 

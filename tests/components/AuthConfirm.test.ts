@@ -15,11 +15,14 @@ vi.mock('#imports', () => ({
   defineOptions: vi.fn(),
 }))
 
-// Supabase client + session state
+// Supabase client + session state.
+// `mockSession` is @nuxtjs/supabase's session state, which only auth events fill.
+// `cookieSession` is what supabase.auth.getSession() reads from the auth cookies.
 const mockSession = ref<any>(null)
+let cookieSession: any = null
 const mockSupabaseClient = {
   auth: {
-    getSession: vi.fn(async () => ({ data: { session: mockSession.value }, error: null })),
+    getSession: vi.fn(async () => ({ data: { session: cookieSession }, error: null })),
   },
 }
 
@@ -67,6 +70,7 @@ describe('auth/confirm page', () => {
     vi.clearAllMocks()
     mockRoute.query = {}
     mockSession.value = null
+    cookieSession = null
     vi.mocked($fetch).mockResolvedValue({ success: true } as any)
     vi.spyOn(console, 'error').mockImplementation(() => {})
   })
@@ -83,10 +87,11 @@ describe('auth/confirm page', () => {
       user_metadata: { email_verified: true },
     })
     setHash({ access_token: accessToken, refresh_token: 'refresh-1', type: 'recovery' })
-    // sync-session sets the auth cookies, so the client session becomes available
+    // sync-session sets the auth cookies: getSession() sees the session, but no auth
+    // event fires, so the session state stays empty (as in the browser)
     vi.mocked($fetch).mockImplementation(async (url: string) => {
       if (url === '/api/auth/sync-session') {
-        mockSession.value = { access_token: accessToken, user: { id: 'user-1' } }
+        cookieSession = { access_token: accessToken, user: { id: 'user-1' } }
       }
       return { success: true }
     })
@@ -103,6 +108,18 @@ describe('auth/confirm page', () => {
     expect(wrapper.text()).toContain('Reset Your Password')
     expect(wrapper.text()).not.toContain('missing team information')
     expect(window.location.hash).toBe('')
+  })
+
+  it('shows an expired-link error for a hash-format recovery link when no session can be established', async () => {
+    const accessToken = fakeJwt({ sub: 'user-5', email: 'chef@example.com', user_metadata: {} })
+    setHash({ access_token: accessToken, refresh_token: 'refresh-5', type: 'recovery' })
+
+    const wrapper = mountPage()
+    await vi.waitFor(() => {
+      expect(wrapper.text()).toContain('Invalid or expired password reset link')
+    })
+    expect(wrapper.text()).not.toContain('missing team information')
+    expect(wrapper.find('[data-testid="reset-password-form"]').exists()).toBe(false)
   })
 
   it('still rejects a hash-format invite link without team metadata', async () => {
