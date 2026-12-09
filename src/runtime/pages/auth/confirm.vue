@@ -284,6 +284,13 @@ onMounted(async () => {
         // Wait a moment for the session to propagate
         await new Promise(resolve => setTimeout(resolve, 100))
 
+        // Recovery links (implicit flow) carry no team metadata: go straight to password reset
+        if (confirmType === 'recovery') {
+          window.history.replaceState(null, '', window.location.pathname + window.location.search)
+          await handlePasswordReset()
+          return
+        }
+
         // Step 4: Extract user info from JWT token for invitation processing
         let userInfo
         try {
@@ -342,9 +349,6 @@ onMounted(async () => {
             // Existing user - just add to team
             await handlePasswordSetupSuccess()
           }
-        }
-        else if (confirmType === 'recovery') {
-          await handlePasswordReset()
         }
         else {
           throw new Error('Unknown confirmation type: ' + confirmType)
